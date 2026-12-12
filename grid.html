@@ -13,13 +13,8 @@ if(m!=='color'){var t=document.querySelector('meta[name="theme-color"]');if(t)t.
 <meta name="Keywords" content="gridlink link paniaguai portal start grid link google point click">
 <base target="_blank">
 <title>🤗 GridLink @gridlink</title>
-<link rel="manifest" href="/gridlink/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/gridlink/favicon.png">
 <link rel="apple-touch-icon" href="/gridlink/apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="GridLink">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
@@ -219,20 +214,6 @@ html,body{overflow-x:clip}
   .cell:hover{transform:none}
 }
 
-/* Install app button + iOS hint */
-.install{display:none;gap:8px;padding-left:18px;padding-right:18px}
-.install.show{display:inline-flex}
-.install svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.install-tip{
-  position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);
-  width:calc(100% - 2*max(18px,env(safe-area-inset-left,0px)));max-width:360px;z-index:50;
-  padding:14px 18px;border-radius:18px;text-align:center;font-size:14px;line-height:1.4;color:var(--ink);
-  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,var(--cyan),var(--violet)) border-box;
-  border:1.5px solid transparent;box-shadow:0 14px 30px -14px rgba(124,58,237,.55);
-  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
-}
-.install-tip.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:420px){.install{padding-left:14px;padding-right:14px;gap:6px}}
 
 /* ---------- Display modes: Color / Phosphor amber / Phosphor green ---------- */
 .theme-row{display:flex;justify-content:center;padding-top:14px}
@@ -261,7 +242,7 @@ html.mono .cell::before{background:var(--ph)}
 html.mono .cell::after{background:linear-gradient(100deg,transparent,rgba(var(--ph-rgb),.2),transparent)}
 html.mono .cell img{filter:var(--phos-filter)}
 html.mono .empty{box-shadow:none;text-shadow:none}
-html.mono .pill,html.mono .sound,html.mono .install-tip{
+html.mono .pill,html.mono .sound{
   background:linear-gradient(#000,#000) padding-box,linear-gradient(120deg,var(--ph),var(--ph)) border-box;
   box-shadow:0 0 14px -8px var(--ph);text-shadow:0 0 8px rgba(var(--ph-rgb),.45);
 }
@@ -399,9 +380,6 @@ html.mono .wide:not(.banner){filter:invert(1) var(--phos-filter)}
 
   <div class="bar">
     <a class="pill" href="https://easylandx.github.io/app/" data-sfx="click">EasyLandX</a>
-    <button class="pill install" id="installBtn" type="button" aria-label="Install app">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Install
-    </button>
     <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Sound effects" title="Sound effects" target="_self">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/>
@@ -570,44 +548,6 @@ html.mono .wide:not(.banner){filter:invert(1) var(--phos-filter)}
     });
   }
 })();
-</script>
-<div class="install-tip" id="installTip" role="status"></div>
-<script>
-(function(){
-  var btn=document.getElementById('installBtn'), tip=document.getElementById('installTip');
-  if(!btn) return;
-  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-  if(standalone) return;
-  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  var deferred=null, t;
-
-  function say(msg){
-    tip.textContent=msg; tip.classList.add('show');
-    clearTimeout(t); t=setTimeout(function(){tip.classList.remove('show');},6000);
-  }
-  window.addEventListener('beforeinstallprompt',function(e){
-    e.preventDefault(); deferred=e; btn.classList.add('show');
-  });
-  window.addEventListener('appinstalled',function(){
-    deferred=null; btn.classList.remove('show'); say('GridLink installed');
-  });
-  // iPhone/iPad have no install prompt: show the button and explain the steps
-  if(ios) btn.classList.add('show');
-
-  btn.addEventListener('click',function(){
-    if(deferred){
-      deferred.prompt();
-      deferred.userChoice.then(function(){ deferred=null; btn.classList.remove('show'); });
-    }else if(ios){
-      say('Tap the Share button, then \u201cAdd to Home Screen\u201d.');
-    }else{
-      say('Use your browser menu and choose \u201cInstall app\u201d or \u201cAdd to Home Screen\u201d.');
-    }
-  });
-})();
-</script>
-<script>
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register("/gridlink/sw.js",{scope:"/gridlink/"}).catch(function(){});});}
 </script>
 </body>
 </html>
