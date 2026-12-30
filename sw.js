@@ -1,5 +1,5 @@
 /* GridLink service worker: network first, cache as offline fallback */
-const CACHE = 'gridlink-v16';
+const CACHE = 'gridlink-v17';
 const CORE = [
   '/gridlink/',
   '/gridlink/index.html',
